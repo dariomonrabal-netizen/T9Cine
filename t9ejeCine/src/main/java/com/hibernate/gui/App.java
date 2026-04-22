@@ -17,7 +17,6 @@ import javax.swing.JTable;
 import javax.swing.JButton;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.sql.SQLException;
 import java.util.List;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
@@ -33,12 +32,81 @@ public class App {
 
 	PeliculaDAO rt = new PeliculaDAO();
 	ActorDAO sd = new ActorDAO();
+	Pelicula p = new Pelicula();
+	Actor a = new Actor();
 
 	private JTable tablePelicula;
 	private JTextField textIdP;
 	private JTextField textFieldTitulo;
 	private JTextField textFieldTiempo;
+	
+	private boolean validarPelicula() {
 
+	    String nombre = textFieldTitulo.getText();
+	    String tiempoTexto = textFieldTiempo.getText();
+
+	    // VACÍOS
+	    if (nombre.isEmpty() || tiempoTexto.isEmpty()) {
+	        JOptionPane.showMessageDialog(null, "No dejes campos vacíos");
+	        return false;
+	    }
+
+	    // SOLO LETRAS
+	    if (!nombre.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+")) {
+	        JOptionPane.showMessageDialog(null, "El título solo puede tener letras");
+	        return false;
+	    }
+
+	    // SOLO NÚMEROS
+	    if (!tiempoTexto.matches("\\d+")) {
+	        JOptionPane.showMessageDialog(null, "El tiempo debe ser numérico");
+	        return false;
+	    }
+
+	    int tiempo = Integer.parseInt(tiempoTexto);
+
+	    // RANGO
+	    if (tiempo <= 0 || tiempo > 500) {
+	        JOptionPane.showMessageDialog(null, "Duración entre 1 y 500 minutos");
+	        return false;
+	    }
+
+	    return true;
+	}
+	private boolean validarActor() {
+
+	    String nombre = textNombre.getText();
+	    String edadTexto = textEdad.getText();
+
+	    // VACÍOS
+	    if (nombre.isEmpty() || edadTexto.isEmpty()) {
+	        JOptionPane.showMessageDialog(null, "No dejes campos vacíos");
+	        return false;
+	    }
+
+	    // SOLO LETRAS
+	    if (!nombre.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+")) {
+	        JOptionPane.showMessageDialog(null, "El nombre solo puede tener letras");
+	        return false;
+	    }
+
+	    // SOLO NÚMEROS
+	    if (!edadTexto.matches("\\d+")) {
+	        JOptionPane.showMessageDialog(null, "La edad debe ser numérica");
+	        return false;
+	    }
+
+	    int edad = Integer.parseInt(edadTexto);
+
+	    // RANGO
+	    if (edad < 0 || edad > 100) {
+	        JOptionPane.showMessageDialog(null, "Edad entre 0 y 100");
+	        return false;
+	    }
+
+	    return true;
+	}
+	
 	private void mostrarTablaActor() {
 		DefaultTableModel model = new DefaultTableModel();
 		model.addColumn("ID");
@@ -191,10 +259,10 @@ public class App {
 
 				String nombre = textNombre.getText();
 				int edad = Integer.parseInt(textEdad.getText());
-
+				validarActor();
 				JOptionPane.showMessageDialog(null, "Actor creado");
-				Actor actores = new Actor(nombre, edad);
-				sd.insertActor(actores);
+				a = Actor.builder().nombre(nombre).edad(edad).build();
+				sd.insertActor(a);
 				mostrarTablaActor();
 			}
 		});
@@ -206,7 +274,7 @@ public class App {
 			@Override
 			public void mouseClicked(MouseEvent e) {
 				int idBorrar = Integer.parseInt(textField.getText());
-
+				validarActor();
 				sd.deleteActor(idBorrar);
 				mostrarTablaActor();
 				JOptionPane.showMessageDialog(null, "Actor borrado");
@@ -236,7 +304,7 @@ public class App {
 				int idAct = Integer.parseInt(textField.getText());
 				String nombre = textNombre.getText();
 				int edad = Integer.parseInt(textEdad.getText());
-
+				validarActor();
 				Actor a = sd.selectActorById(idAct);
 				if (a != null) {
 					a.setNombre(nombre);
@@ -314,7 +382,7 @@ public class App {
 				int idAct = Integer.parseInt(textIdP.getText());
 				String nombre = textFieldTitulo.getText();
 				int tiempo = Integer.parseInt(textFieldTiempo.getText());
-
+				validarPelicula();
 				Pelicula p = rt.selectPeliculaById(idAct);
 				if (p != null) {
 					p.setTitulo(nombre);
@@ -335,7 +403,7 @@ public class App {
 		btnBorrar_1.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				int idBorrar = Integer.parseInt(textIdP.getText());
-
+				validarPelicula();
 				rt.deletePeliculas(idBorrar);
 				mostrarTablaPelicula();
 				JOptionPane.showMessageDialog(null, "Pelicula borrado");
@@ -351,10 +419,11 @@ public class App {
 
 				String nombre = textFieldTitulo.getText();
 				int tiempo = Integer.parseInt(textFieldTiempo.getText());
+				validarPelicula();
 
 				JOptionPane.showMessageDialog(null, "Pelicula creada");
-				Pelicula pelicula = new Pelicula(nombre, tiempo);
-				rt.insertPeliculas(pelicula);
+				p = Pelicula.builder().titulo(nombre).duracion(tiempo).build();
+				rt.insertPeliculas(p);
 				mostrarTablaPelicula();
 			}
 
